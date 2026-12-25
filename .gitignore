@@ -1,0 +1,8 @@
+__pycache__/
+*.so
+build/
+/train/data/raw/
+/train/data/lab/
+/train/data/pack.*
+/bench/shots/
+/bench/labels/

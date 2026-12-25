@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Owlglass",
+  "version": "1.0.0",
+  "description": "Dark mode that can tell a picture from a page. A neural network in a CSS filter.",
+  "permissions": ["activeTab", "scripting", "contextMenus"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Put the glasses on, or take them off", "default_icon": { "16": "icon16.png", "32": "icon32.png", "128": "icon128.png" } },
+  "icons": { "16": "icon16.png", "32": "icon32.png", "128": "icon128.png" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+O" } } },
+  "homepage_url": "https://github.com/rayhandestian/owlglass"
+}

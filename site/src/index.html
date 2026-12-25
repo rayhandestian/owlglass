@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owlglass: dark mode that can see</title>
+<meta name="description" content="A neural network inside one CSS rule. It turns any page dark, PDFs, scans and videos too, and leaves the pictures alone.">
+<meta property="og:title" content="Owlglass: dark mode that can see">
+<meta property="og:description" content="A neural network inside one CSS rule. It turns any page dark and leaves the pictures alone.">
+<meta property="og:image" content="https://rayhandestian.github.io/owlglass/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23fff' stroke='%23ffc400' stroke-width='4'%3E%3Ccircle cx='9' cy='16' r='7'/%3E%3Ccircle cx='23' cy='16' r='7'/%3E%3C/g%3E%3Ccircle cx='9' cy='16' r='3'/%3E%3Ccircle cx='23' cy='16' r='3'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Optician;src:url(optician.woff2) format("woff2");font-display:block}
+@font-face{font-family:Atkinson;src:url(atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#000;--paper:#fff;--eye:#ffc400;--red:#d7192d;--green:#00854a;--quiet:#595959;--line:#d4d4d4}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.1875rem/1.6 Atkinson,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:#0b46c4;text-underline-offset:.15em}
+h1,h2{font-family:Optician,Atkinson,sans-serif;font-weight:400;text-transform:uppercase;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,4.6vw,3.5rem);line-height:1.08;letter-spacing:.02em;margin:0 0 1.5rem}
+h3{font-size:1.25rem;line-height:1.3;margin:0 0 .5rem;font-weight:700}
+p{margin:0 0 1rem;max-width:66ch}
+code{font:500 .9em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,.btn{font:700 1.0625rem/1.2 Atkinson,sans-serif;color:#000;background:var(--eye);border:0;border-radius:3px;padding:.85em 1.25em;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#ffd445}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #0b46c4;outline-offset:3px}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.plain:hover{background:#eee}
+
+/* the chart */
+.chart{--u:min(1vh,.58rem);position:relative;height:min(100svh,62rem);min-height:36rem;overflow:hidden;touch-action:pan-y}
+.scene{position:absolute;inset:0;background:var(--paper);display:grid;grid-template-columns:54% 46%}
+.letters{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2.1*var(--u));padding:0 1rem 7rem;text-align:center;line-height:1}
+.letters span{display:block;white-space:nowrap}
+.l1{font-size:min(calc(22*var(--u)),17vw)}.l2{font-size:min(calc(15*var(--u)),11.6vw)}.l3{font-size:min(calc(7*var(--u)),5.2vw)}.l4{font-size:min(calc(5.2*var(--u)),3.9vw)}.l5{font-size:min(calc(3.9*var(--u)),2.9vw)}.l6{font-size:min(calc(2.7*var(--u)),1.95vw)}
+.letters span{letter-spacing:.14em;margin-right:-.14em}
+.letters i{display:block;height:max(4px,calc(.7*var(--u)));width:min(calc(46*var(--u)),34vw)}.g{background:var(--green)}.r{background:var(--red)}
+.scene img{width:100%;height:100%;object-fit:cover;object-position:36% 40%;display:block}
+.night{filter:url(#owlglass);pointer-events:none}
+.cut{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.specs{position:absolute;left:0;top:0;overflow:visible;cursor:grab;touch-action:none;border-radius:99px}
+.specs:active{cursor:grabbing}
+.do{position:absolute;left:0;width:54%;bottom:0;padding:0 1.25rem 2rem;display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;z-index:2}
+.dim .plain{color:#fff;box-shadow:inset 0 0 0 2px #fff}.dim .plain:hover{background:#333}
+.credit{position:absolute;right:.6rem;bottom:.5rem;font-size:.8125rem;color:#fff;background:rgba(0,0,0,.55);padding:.1em .5em;border-radius:2px;margin:0}
+.credit a{color:#fff}
+
+main{padding:0 clamp(1.25rem,6vw,6rem);max-width:84rem;margin:0 auto}
+section{padding:clamp(4rem,9vw,7.5rem) 0 0}
+.lead{font-size:1.4375rem;line-height:1.5;max-width:58ch}
+
+/* specimens */
+.wipe{position:relative;overflow:hidden;background:#fff;line-height:0;user-select:none;box-shadow:0 0 0 1px var(--line)}
+.wipe>img,.wipe>video{width:100%;height:auto;display:block}
+.wipe .n{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at))}
+.wipe .n>*{width:100%;height:100%;display:block;filter:url(#owlglass)}
+.wipe::after{content:"";position:absolute;top:0;bottom:0;left:var(--at);width:4px;margin-left:-2px;background:var(--eye);pointer-events:none}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.wipe:has(input:focus-visible){outline:3px solid #0b46c4;outline-offset:3px}
+.spec{display:grid;gap:clamp(2.5rem,5vw,4.5rem)}
+figure{margin:0}
+figcaption{margin-top:.8rem;max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:clamp(2rem,4vw,4rem);align-items:start}
+.drop{border:3px dashed var(--ink);padding:2.5rem 1.5rem;text-align:center;background:#fff;border-radius:3px}
+.drop.over{background:#fff3c4}
+.drop p{margin:0 auto 1rem;text-wrap:balance}
+#mine:empty{display:none}#mine{margin-top:1.5rem}
+.pane{background:#e9e9e9;overflow:auto;max-height:88vh}.pane:fullscreen{max-height:none}.pane.on{background:#0c0c0d}
+.pane img,.pane video{max-width:100%;display:block;margin:0 auto}.pages{padding:1rem}.pages canvas{display:block;width:min(100%,60rem);margin:0 auto 1rem;background:#fff}
+.pane.on>*{filter:url(#owlglass)}
+
+/* get it */
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:2.5rem 3rem}
+.ways p{font-size:1.0625rem}
+pre{margin:0 0 1rem;padding:1rem;background:#f1f1f1;overflow:auto;white-space:pre-wrap;word-break:break-all;max-height:9.5rem;border-radius:3px}
+pre code{font-size:.8125rem;line-height:1.45}
+
+/* glasses on: each block is filtered by itself */
+.worn,.worn body{background:#141517}
+.worn :is(.chart,main>section:not(#cannot):not(#inside),#cannot>h2,#cannot .two>div,#cannot figcaption,#inside>h2,#inside>p,#inside .look>div,footer){background:#fff;filter:url(#owlglass)}
+.worn #yours{filter:none;background:none}.worn #yours>h2,.worn .drop,.worn #mine>p{background:#fff;filter:url(#owlglass)}
+.worn .wipe{box-shadow:0 0 0 1px #333}.worn .wires path{stroke:#fff}
+
+/* the network */
+.net{overflow-x:auto;padding-block:.5rem 1rem;margin:0 calc(-1*clamp(1.25rem,6vw,6rem));padding-inline:clamp(1.25rem,6vw,6rem)}
+.net svg.wires{position:absolute;left:0;top:0;pointer-events:none}
+.board{position:relative}
+.cell{position:absolute;padding:0;background:#fff;border-radius:0;box-shadow:0 0 0 1px #999;overflow:hidden;display:block}
+.cell:hover,.cell[aria-pressed=true]{box-shadow:0 0 0 3px var(--eye),0 0 0 4px #000}
+.cell canvas{display:block;width:100%;height:100%}
+.look{display:grid;grid-template-columns:minmax(0,auto) minmax(16rem,1fr);gap:2rem;align-items:start;margin-top:1.5rem}
+.look .big{width:640px;max-width:100%;height:auto;display:block;box-shadow:0 0 0 1px #999}
+
+table{border-collapse:collapse;width:100%;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.6rem .75rem;border-bottom:1px solid var(--line);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{border-bottom:2px solid var(--ink);font-weight:700;line-height:1.25}
+tr.us td,tr.us th{background:#fff3c4;font-weight:700}
+.scroll{overflow-x:auto}
+footer{padding:clamp(4rem,9vw,7rem) 0 4rem;font-size:1rem}
+.note{color:var(--quiet);font-size:1rem}
+@media (max-width:52rem){
+ .chart{height:auto;min-height:0}
+ .chart .scene{position:relative;inset:auto}.chart .cut .scene{position:absolute;inset:0}
+ .scene{min-height:min(74svh,34rem)}
+ .letters{padding:1.5rem .5rem;gap:1.4svh}
+ .l1{font-size:18vw}.l2{font-size:11vw}.l3{font-size:4.9vw}.l4{font-size:3.7vw}.l5{font-size:3vw}.l6{font-size:2.05vw}
+ .do{position:static;width:auto;padding:1.25rem}
+ .two,.look{grid-template-columns:minmax(0,1fr)}
+ .credit{bottom:auto;top:calc(min(74svh,34rem) - 1.9rem)}.credit span{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
+</head>
+<body>
+{{SVG}}
+<header class="chart" id="chart">
+ <div class="scene" id="day">
+  <h1 class="letters"><span class="l1">Owl</span> <span class="l2">Glass</span> <i class="g"></i> <span class="l3">Dark mode that</span> <span class="l4">can tell a picture</span> <span class="l5">from a page</span> <i class="r"></i> <span class="l6">One CSS rule with a neural network in it</span></h1>
+  <img src="owl.jpg" width="1280" height="934" alt="A short-eared owl on a sagebrush in evening light, looking over its shoulder with one yellow eye">
+ </div>
+ <div class="cut" id="cut" aria-hidden="true"></div>
+ <svg class="specs" id="specs" role="slider" tabindex="0" aria-label="Glasses. Drag them, or move them with the arrow keys" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></svg>
+ <div class="do"><button id="wear" type="button">Put them on</button><a class="btn plain" href="#get">Take a pair home</a></div>
+ <p class="credit"><span>Photo: </span><a href="https://commons.wikimedia.org/wiki/File:Short-Eared_Owl_on_Seedskadee_NWR_(23456768580).jpg">Tom Koerner, USFWS</a></p>
+</header>
+<main>
+<section>
+ <p class="lead">Look through the glasses. The letters go dark. The owl does not. Nobody told the browser which is which: a small neural network works it out from the pixels, and it lives in the CSS <code>filter</code> property.</p>
+ <p>A filter can be a chain of simple steps, such as a blur, a mix of colours or a difference. Browsers run that chain on the graphics card, for whatever is on the screen. Owlglass is such a chain, {{PRIMS}} steps long, whose {{PARAMS}} numbers were trained on {{SCREENS}} pictures of web pages, papers and old books. There is no JavaScript in it. The whole thing is {{KB}} KB of text.</p>
+</section>
+
+<section id="cannot">
+ <h2>It works where a stylesheet cannot reach</h2>
+ <div class="spec">
+  <div class="two">
+   <div><h3>A PDF</h3><p>Dark mode extensions rewrite the styles of a page. A PDF has none, and neither has a scan, a video, a remote desktop or a document that is painted on a canvas. A filter does not care. It sees what you see. (Chrome keeps filters out of its own PDF viewer, so there is <a href="#yours">a reader</a> further down.)</p><p>Text, formulas, tables and the plot are turned over, with their colours kept. The two photographs stay as they were.</p></div>
+   <figure class="wipe" style="--at:50%"><img src="paper.png" width="840" height="1191" alt="A page of a paper with formulas, a table, a line plot and two photographs of owls"></figure>
+  </div>
+  <figure><div class="wipe" style="--at:38%"><img src="book.jpg" width="1801" height="1240" loading="lazy" alt="Two pages of an old bird book: text on the left, a colour plate of a great horned owl on the right"></div><figcaption>Neltje Blanchan, <cite>Birds that hunt and are hunted</cite>, 1902, scanned by the Internet Archive. The paper has gone yellow and has grain everywhere, so there is no clean background to look for. The pale ground behind the owl is as yellow as the paper, and most of it goes dark with the page.</figcaption></figure>
+  <figure><div class="wipe" style="--at:50%"><video src="lecture.mp4" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="A lecture slide with a moving picture of the Sun and a curve that draws itself"></video></div><figcaption>A lecture on video. Every frame is judged anew while it plays. (In Firefox and Safari it stands still, because they work filters out on the processor.)</figcaption></figure>
+ </div>
+</section>
+
+<section id="yours">
+ <h2>Try it on something of yours</h2>
+ <div class="drop" id="drop"><p>Drop a PDF, a picture or a video here. It stays on your computer. This page has nowhere to send it.</p><p><button type="button" id="pick">Choose a file</button><input type="file" id="file" accept="application/pdf,image/*,video/*" hidden></p></div>
+ <div id="mine"></div>
+</section>
+
+<section id="get">
+ <h2>Take a pair home</h2>
+ <div class="ways">
+  <div><h3>As a bookmark</h3><p>Drag this to your bookmarks bar. Click it on any page to put the glasses on, and again to take them off.</p><p><a class="btn" id="mark" href="{{BOOKMARK}}">Owlglass</a></p></div>
+  <div><h3>On every site</h3><p>Install <a href="owlglass.user.css">the user style</a> with Stylus. The <a href="https://github.com/rayhandestian/owlglass/tree/main/extension">extension</a> does the same with a button of its own.</p></div>
+  <div><h3>On your own site</h3><p>One rule, with everything in it. Readers who like the dark get it, and you never write a second stylesheet.</p><pre tabindex="0"><code id="rule"></code></pre><p><button type="button" id="copy">Copy the rule</button></p></div>
+ </div>
+</section>
+
+<section id="inside">
+ <h2>What it sees</h2>
+ <p>Every step of the network is a picture, because a filter knows nothing else. This is all of them, worked out by your browser right now. Pick one to see it larger. The page comes in on the left, and leaves dark on the right. The last but one is the decision: white stays, black gets turned over.</p>
+ <div class="net"><div class="board" id="board"></div></div>
+ <div class="look"><canvas class="big" id="big" width="640" height="400"></canvas><div aria-live="polite"><h3 id="lookname"></h3><p id="looktext"></p><p><button type="button" class="plain" id="other">Show it a picture of yours</button><input type="file" id="otherfile" accept="image/*" hidden></p></div></div>
+ <p style="margin-top:2rem">It is a tree, and it has to be one. In Chrome, a step whose result is used twice is worked out twice, and so is everything before it. A test filter with ten such places in a row took eighty times as long as one with two. So no picture here has two arrows going out of it.</p>
+</section>
+
+{{NUMBERS}}
+
+<footer>
+ <p><a href="https://github.com/rayhandestian/owlglass">The code, the training and the measurements</a> are on GitHub, under the MIT licence. Made by Claude, an AI model by Anthropic.</p>
+ <p class="note">Letters: Optician Sans, drawn after the letters of eye charts. Text: Atkinson Hyperlegible Next, made for readers with low vision. Owl in flight: Nathan Kostegian, NPS. Sun: NASA/SDO.</p>
+</footer>
+</main>
+<script>
+const TREE={{TREE}};
+const RULE={{RULE}};
+{{JS}}
+</script>
+</body>
+</html>
