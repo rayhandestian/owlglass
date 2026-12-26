@@ -26,25 +26,25 @@ And it cannot leak anything: a filter has no way to send what it sees anywhere.
 
 168 screens from 89 websites that were kept out of training, each made dark in five ways:
 
-| | Knows the page | Still bright | Pictures harmed | Text lost |
-|---|---|---:|---:|---:|
-| **Owlglass** | pixels only | **1.5%** | **3.7%** | **0.16%** |
-| Dark Reader | yes | 6.2% | 3.1% | 2.6% |
-| Chrome's auto dark | yes | 8.3% | 0.30% | 1.8% |
-| Invert, pictures back | yes | 4.4% | 16.7% | 0.10% |
-| Invert everything | pixels only | 0.14% | 92.7% | 0.00% |
+| | Knows the page | Still bright | Pictures harmed | Text lost | Dark turned pale |
+|---|---|---:|---:|---:|---:|
+| **Owlglass** | pixels only | **1.4%** | **3.1%** | **0.24%** | **1.3%** |
+| Dark Reader | yes | 6.2% | 3.1% | 2.6% | 0.27% |
+| Chrome's auto dark | yes | 8.2% | 0.30% | 1.8% | 0.10% |
+| Invert, pictures back | yes | 4.4% | 16.7% | 0.10% | 44.3% |
+| Invert everything | pixels only | 0.14% | 92.7% | 0.00% | 96.5% |
 
 *Still bright* is the share of light page that is left light. *Pictures harmed* is the share of photograph whose colours moved visibly.
-*Text lost* is the share of text that all but vanishes. Dark Reader and Chrome
-harm fewer pictures, because the page tells them where the pictures are. Owlglass has to guess. [How it was measured](bench/README.md), and what the numbers leave out.
+*Text lost* is the share of text that all but vanishes. *Dark turned pale* is the share of dark areas, such as
+a dark bar or banner, that come out light. Dark Reader and Chrome do better on dark areas, and Chrome on pictures as well, because the page tells them what is what. Owlglass has to guess. [How it was measured](bench/README.md), and what the numbers leave out.
 
 On things that have no stylesheet:
 
 | | Still bright | Pictures harmed |
 |---|---:|---:|
-| 34 pages of papers (PDF): **Owlglass** | 0.41% | 1.9% |
+| 34 pages of papers (PDF): **Owlglass** | 0.42% | 1.6% |
 | 34 pages of papers (PDF): Invert everything | 0.34% | 90.0% |
-| 17 scanned pages of old books: **Owlglass** | 6.0% | no pictures |
+| 17 scanned pages of old books: **Owlglass** | 5.3% | no pictures |
 | 17 scanned pages of old books: Invert everything | 0.00% | no pictures |
 
 ## Get it
@@ -69,8 +69,9 @@ On things that have no stylesheet:
 
 - **Pale, smooth parts of photographs.** An overcast sky, a white wall or a studio background looks like paper from up close, and patches of it may go dark.
   This is the mistake you will see most.
-- **Yellowed blank paper** is the opposite case. Of the light on scanned pages of old books, 6% stayed.
+- **Yellowed blank paper** is the opposite case. Of the light on scanned pages of old books, 5% stayed.
 - **Small or plain pictures** such as logos and flat drawings count as page. Their colours change, though the hue stays.
+- **Banners.** Flat dark ones on a light page may lose their corners, and brightly coloured ones may turn over in patches. A dark bar may get a pale rim around a search box.
 - **Things of middling size**: a letter, a button or a bar of a chart that is about 50 pixels thick may turn over at its rim and not in its middle.
 - **Frames from other sites**: Chrome keeps filters out of them, and out of its own PDF viewer. The extension wears the glasses in every frame by itself. For PDFs there is
   a [reader on the page](https://rayhandestian.github.io/owlglass/#yours).

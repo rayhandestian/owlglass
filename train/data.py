@@ -1,5 +1,6 @@
 import glob,numpy as np,torch,hashlib,json,os,io,random
-from PIL import Image
+from PIL import Image,ImageDraw,ImageFont
+import colorsys
 from urllib.parse import urlparse
 DATA=os.environ.get('OWL_DATA',os.path.join(os.path.dirname(os.path.abspath(__file__)),'data'))
 def site(u):
@@ -12,6 +13,23 @@ class Screen:
 def load(which='train',limit=None,dpr=None):
     I=json.load(open(PK+'.json')); mm=np.memmap(PK+'.bin',np.uint8,'r'); R=[Screen(mm,n,i) for n,i in I.items() if part(i['url'])==which and (dpr is None or i['dpr'] in dpr)]
     return R[:limit]
+FONTS=[f for f in glob.glob('/usr/share/fonts/truetype/**/*.ttf',recursive=True) if any(k in f for k in('Bold','Black','Anton','Bebas','Press','Bungee','Oswald','Archivo','Montserrat','Poppins','Roboto'))]
+WORDS='night server world play now join us survival legends network new season the last city live online free music festival games best 2026 store sale open studio club radio north star economy pixel'.split()
+def banner(r,photo,w,h):
+    """Artwork: a dark strip or tile with bright lettering, as on game sites, forums and shops."""
+    k=r.random(); g=lambda lo,hi:np.array(colorsys.hsv_to_rgb(r.random(),r.random()**.6,r.uniform(lo,hi)))*255
+    if k<.35 and photo is not None: b=np.asarray(Image.fromarray(photo).resize((w,h),Image.BILINEAR)).astype(np.float32)*r.uniform(.25,.75)
+    else:
+        a,c=(np.full(3,r.uniform(0,45)) if r.random()<.4 else g(.02,.45)),(g(.02,.6) if k<.6 else None); t=np.linspace(0,1,w)[None,:,None]*np.cos(q:=r.uniform(0,1.57))+np.linspace(0,1,h)[:,None,None]*np.sin(q); b=np.broadcast_to(a if c is None else a*(1-t/1.42)+c*t/1.42,(h,w,3)).astype(np.float32)
+    im=Image.fromarray(b.clip(0,255).astype(np.uint8)); D=ImageDraw.Draw(im)
+    if r.random()<.3:                                                  # a slanted patch of another colour
+        x=r.uniform(.2,.9)*w; e=r.uniform(-.8,.8)*h; f=tuple(int(v) for v in g(.1,1)); D.polygon([(x,0),(x+r.uniform(.05,.5)*w,0),(x+r.uniform(.05,.5)*w+e,h),(x+e,h)],fill=f)
+    for _ in range(r.integers(0,4)):
+        s=max(8,int(h*r.uniform(.14,.7))); t=' '.join(r.choice(WORDS,r.integers(1,4))); t=t.upper() if r.random()<.6 else t; f=tuple(int(v) for v in (g(.75,1) if r.random()<.5 else np.full(3,r.uniform(200,255))))
+        try: D.text((r.uniform(-.05,.8)*w,r.uniform(-.05,.8)*h),t,font=ImageFont.truetype(FONTS[r.integers(len(FONTS))],s),fill=f,stroke_width=int(s*.08) if r.random()<.35 else 0,stroke_fill=tuple(int(v) for v in g(0,.3)))
+        except Exception: pass
+    return np.asarray(im)
+BANNER=float(os.environ.get('BANNER','0'))
 class Sampler:
     def __init__(s,R,size=448,seed=0,aug=True):
         s.n,s.r,s.aug=size,np.random.default_rng(seed),aug; s.G={}
@@ -36,6 +54,14 @@ class Sampler:
             if r.random()<.5 and min(ph.shape[:2])>40:
                 k=r.uniform(.5,1.6); ph=np.array(Image.fromarray(ph).resize((max(24,int(ph.shape[1]*k)),max(24,int(ph.shape[0]*k))),Image.BILINEAR if k>1 else Image.BOX))
             hh,ww=min(ph.shape[0],n),min(ph.shape[1],n); i,j=r.integers(0,n-hh+1),r.integers(0,n-ww+1); x[i:i+hh,j:j+ww]=ph[:hh,:ww]; y[i:i+hh,j:j+ww]=1; w[i:i+hh,j:j+ww]=255
+        if s.aug and r.random()<BANNER:                 # banners and tiles, one or a column of them
+            x,y,w=x.copy(),y.copy(),w.copy(); hh=int(r.uniform(40,120)*d); ww=int(min(n,hh*(1 if r.random()<.3 else r.uniform(3,9)))); j=int(r.integers(-ww//3,max(1,n-ww//2))); i=int(r.integers(-hh//2,n)); gap=int(r.uniform(2,90)*d)
+            for _ in range(r.integers(1,5)):
+                ph=None
+                if s.photos[d]: q,a,b,c,e=s.photos[d][r.integers(len(s.photos[d]))]; ph=np.ascontiguousarray(q.a[b:e,a:c,:3])
+                z=banner(r,ph,ww,hh); y0,y1,x0,x1=max(i,0),min(i+hh,n),max(j,0),min(j+ww,n)
+                if y1>y0 and x1>x0: x[y0:y1,x0:x1]=z[y0-i:y1-i,x0-j:x1-j]; y[y0:y1,x0:x1]=1; w[y0:y1,x0:x1]=255
+                i+=hh+gap
         t=x
         if s.aug:
             if r.random()<.12:                      # a page that went through a lossy picture or a video call

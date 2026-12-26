@@ -28,6 +28,8 @@ def mid(): return col(.42,.72,.8)
 def bar(on):  # a bar across the page, with links and perhaps a button of the other lightness
     b=r.choice([dark(),dark(),mid(),col(.2,.42)]); L=sum(int(b[i:i+2],16) for i in(1,3,5))/3 if len(b)==7 else 0; c='#fff' if L<140 else '#111'; h=r.randint(26,90); it=''.join(f'<span style="margin-right:{r.randint(12,34)}px">{r.choice(W)}</span>' for _ in range(r.randint(2,8)))
     p=f'<span style="background:{"#fff" if c=="#fff" else "#111"};color:{b};border-radius:{r.choice([0,4,6,99])}px;padding:{max(2,(h-34)//2)}px {r.randint(10,24)}px">{r.choice(W)}</span>' if r.random()<.6 else ''
+    if r.random()<.45: it+=f'<span style="display:inline-block;vertical-align:top;height:{h}px;line-height:{h}px;margin-right:16px;padding:0 {r.randint(12,30)}px;background:{mid()};color:#fff">{r.choice(W)}</span>'
+    if r.random()<.45: q=max(18,h-r.randint(8,26)); p+=f'<span style="display:inline-block;box-sizing:border-box;vertical-align:top;margin:{(h-q)//2}px 12px;height:{q}px;line-height:{q}px;width:{r.randint(120,340)}px;padding:0 12px;background:#fff;color:#777;border-radius:{r.choice([0,4,6,99])}px">Search</span>'
     return f'<div style="background:{b};color:{c};height:{h}px;margin:0 -90px;padding:0 {r.randint(95,190)}px;font:{r.choice([400,600])} {min(h-10,r.randint(12,19))}px/{h}px inter;white-space:nowrap;overflow:hidden">{it}{p}</div>'
 def chart(on):
     w=r.randint(10,56); c=[r.choice([dark(),col(.25,.5),mid()]) for _ in range(r.choice([1,1,3]))]; g=r.choice([0,2,r.randint(4,40)])

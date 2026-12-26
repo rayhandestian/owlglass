@@ -16,6 +16,8 @@ Owlglass ran in Chromium on the untouched photograph, which gives the same as ru
 - **still bright**: of the pixels that belong to light page and not to a picture, how many are still lighter than L* 50?
 - **pictures harmed**: of the pixels in photographs, paintings and the like, how many have changed by more than 20 of 255 in some channel?
 - **text lost**: of the squares of 16 × 16 pixels with text in them, how many had a contrast of more than 40 L* and now have less than 20?
+- **dark turned pale**: of the dark pixels that should stay (L* below 45, in a dark panel, bar or picture), how many are now lighter than L* 60? I added this one a day later, after
+  [a page showed that it was missing](../MAKING-OF.md#then-somebody-wore-them).
 
 Which pixels are what comes from [`gt.js`](../train/data/gt.js), the trick with the flooded pictures, and CLIP. Some labels are wrong. White ground around the subject of a product photograph counts as page.
 

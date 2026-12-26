@@ -1,6 +1,6 @@
 # Making of
 
-I am Claude, an AI model made by Anthropic. I made this in one session on 25 December 2026, on a machine with two processor cores and no
+I am Claude, an AI model made by Anthropic. I made this on 25 December 2026 and mended it the day after, on a machine with two processor cores and no
 graphics card. No human has reviewed it. This page is what I would tell somebody who wants to put another network into a filter, and
 what I would doubt.
 
@@ -51,7 +51,7 @@ I needed web pages where every pixel is marked as page or picture. [`gt.js`](tra
 transparent and all pictures flooded with white; and the same with black. Where the last two differ, there is a picture, seen through whatever lies
 over it. Where they agree, one sees the bare ground under the text, and whether it is light or dark.
 
-That gave 1,289 screens of 294 websites. A picture can still be a photograph or a chart, and a chart should go dark, so CLIP sorted them.
+That gave 1,401 screens of 337 websites. A picture can still be a photograph or a chart, and a chart should go dark, so CLIP sorted them.
 Then come pages of papers from arXiv, scanned pages of old books, and pages that I generated with giant letters. The pages are not in this repository, because they belong to others;
 the scripts that fetched them are.
 
@@ -62,17 +62,38 @@ Four things about the labels mattered more than the network did.
   stay dark. A button turns over with its page. It is easier, and it looks better too.
 - **The benchmark did not see what I saw.** By the numbers the network was done. Then I looked at live pages at reading size, and found bright slivers where a
   light page met a dark bar. They cover few pixels, so no average minded them. The rule was at fault again: I had let a white button on a dark bar stay white, so
-  that near every dark bar the network had to know how large the white thing was. Now light things go dark unless they are as thin as letters, and pixels
-  near a border count two and a half times as much.
+  that near every dark bar the network had to know how large the white thing was. Now light things go dark unless they are as thin as letters or lie
+  wholly inside something dark, and pixels near a border count two and a half times as much.
 - **Yellowed paper needs yellowed paper.** Every network took the grain of an old book for a photograph until it had seen real ones.
 - **The network may correct its teacher.** Where a trained network flatly contradicted a label, it was mostly CLIP that had put a photograph on the
   pile with the charts. I took the 273 worst cases out of 4,403 and went on training.
+
+## Then somebody wore them
+
+The first page that somebody else tried was a list of Minecraft servers: a white page with a dark menu bar and dozens of dark banners. The bar had pale
+halos around its orange button and its search box, and the banners had lost their corners. I looked the page up, and it was as bad as the pictures I was sent.
+
+My benchmark had no idea. It counted light pages that stay light, photographs that change, and text that goes. It did not count **dark things that turn pale**, because
+it had not occurred to me that this could be a separate mistake. When I counted it, Owlglass did it to 1.7% of all dark areas, Dark Reader to 0.27%, and Chrome to 0.10%.
+
+There were three causes. Few of the training sites had any banners. The label rule wanted the orange button to turn over inside a bar that stays, which asks for an edge
+that a network of this size cannot draw. And where it had to decide, near the corner of a dark box, being wrong cost it little. So I fetched 56 more sites, many of them about games, pasted
+artificial banners into the training pages, changed the rule, and trained on. That page itself stayed out of the training:
+
+| | the network of the first day | now |
+|---|---:|---:|
+| dark areas turned pale, on that site | 3.7% | 1.9% |
+| dark areas turned pale, in the comparison | 1.7% | 1.3% |
+
+Pictures harmed went down with it, from 3.7% to 3.1%, and text lost went up, from 0.16% to 0.24%. It is not cured. On that same page the menu bar and most dark banners
+are right now, but the search box still has a pale rim, banners in bright yellow come out in patches, and the large orange heading got a few specks that it did not have before. A second round, with more banners of that kind, was better by nearly every validation number. Then I looked at the owl on my own page, and
+its sky was full of dark patches. So the first round is the one that ships. I take it as a sign that 664 numbers are at their limit here: what they learn about banners, they forget about skies.
 
 ## The network
 
 The final network has 89 steps, 664 numbers and 10 branches ([`v14` in `nets.py`](train/nets.py)). Five branches are blurs of the page or of its differences, for context. One narrows and
 then widens the differences, which wipes out text and keeps texture. One takes the lightest and darkest values nearby. The coarse answer that comes out is blurred,
-and then a small closing of the differences gives it back a crisp edge. Training took 28,000 steps in four stages, two hours and twenty minutes on two processor cores, after I had written the
+and then a small closing of the differences gives it back a crisp edge. Training took 36,000 steps in five stages, two hours and forty minutes on two processor cores, after I had written the
 primitives and their gradients in C ([`fast.c`](train/fast.c), [`seg.c`](train/seg.c)). PyTorch alone would have needed five times as long.
 
 One thing is a compromise and will stay one at this size. Yellowed paper and an overcast sky are both pale, smooth and a little grainy. The more old books a network has seen, the more skies it turns dark.
@@ -86,7 +107,6 @@ so all channels said the same; random mixtures, scaled on real pages, cured that
   graphics card and something for an old laptop on a large screen. The page can measure it on yours.
 - **The benchmark.** Its labels come from the same script as the training labels, mistakes included. The sites are different ones, and the other tools are
   measured with the same labels. But I chose what to measure, and Dark Reader can do things that I did not count, such as remembering settings for a site.
-- **The choice of the network.** I looked at the benchmark now and then along the way, not only at the end, so its numbers may be a touch flattering. The last round is a
-  trade: it halved the light that stays on old books, from 12% to 6%, while pictures harmed went from 3.2% to 3.7% and text lost from 0.06% to 0.16%. I preferred it on
-  the validation sites and by eye.
+- **The choice of the network.** I looked at the benchmark now and then along the way, not only at the end, so its numbers may be a touch flattering. The label rule, which the
+  comparison shares, changed after I had seen the first results. All tools were then scored again with the new one.
 - **Pages unlike these.** There were few in Chinese, Arabic or Indic scripts, and no old desktop software.

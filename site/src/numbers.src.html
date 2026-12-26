@@ -2,9 +2,9 @@
  <h2>How well it works</h2>
  <p>{{SCREENSN}} screens from {{SITES}} websites that it had never seen, made dark in five ways. Dark Reader and Chrome know the structure of the page. Owlglass sees pixels only.</p>
  <div class="scroll">{{HTMLTABLE}}</div>
- <p class="note" style="margin-top:1rem">Still bright: light page that stays light. Pictures harmed: pixels of photographs whose colour visibly moves. Text lost: text whose contrast all but goes. <a href="https://github.com/rayhandestian/owlglass/tree/main/bench">How this was measured.</a></p>
+ <p class="note" style="margin-top:1rem">Still bright: light page that stays light. Pictures harmed: pixels of photographs whose colour visibly moves. Text lost: text whose contrast all but goes. Dark turned pale: dark bars, banners and pictures that come out light. <a href="https://github.com/rayhandestian/owlglass/tree/main/bench">How this was measured.</a></p>
  <h3 style="margin-top:3rem">Where it fails</h3>
- <p>Pale, smooth parts of a photograph look like paper from up close: an overcast sky, a white wall, a studio background. Parts of them may go dark. Small pictures and pictures with few colours, such as logos, count as page. Letters and buttons with strokes some 50 pixels thick can keep a dark spot in the middle.</p>
+ <p>Pale, smooth parts of a photograph look like paper from up close: an overcast sky, a white wall, a studio background. Parts of them may go dark. Small pictures and pictures with few colours, such as logos, count as page. Flat dark banners on a light page may lose their corners. Letters and buttons with strokes some 50 pixels thick can keep a dark spot in the middle.</p>
  <h3 style="margin-top:3rem">How fast it is</h3>
  <p>In Chrome and Edge the graphics card does the work, and only when something on the page moves. I had no graphics card to test on, but you have. Firefox works it out on the processor, which is fine for reading and slow for scrolling. Safari filters the whole length of a page at once, so there only the first screen of this page goes dark.</p>
  <p><button type="button" id="time">Time it on this computer</button></p>

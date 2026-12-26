@@ -5,7 +5,7 @@ from PIL import Image
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 sh,ns=int(sys.argv[1]),int(sys.argv[2])
-urls=sorted(set(open('sites.txt').read().split()))
+urls=sorted(set(open(os.environ.get('SITES','sites.txt')).read().split()))
 GT=open('gt.js').read()
 rng=random.Random(100+sh)
 VP=[(1280,800,1)]*6+[(1440,900,1)]*3+[(1536,864,1.25),(390,844,1),(820,1100,1),(1920,1080,1),(1280,800,1.5)]
